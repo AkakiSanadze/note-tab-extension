@@ -1,0 +1,3 @@
+#!/bin/sh
+# Auto-increment extension version if changes are being committed
+node scripts/bump-version.js precommit

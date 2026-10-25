@@ -1,0 +1,66 @@
+name: Release & Version Sync
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'README.md'
+      - '.gitignore'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Ensure Version Bump & Build Package
+        id: versioning
+        run: |
+          CURRENT_VERSION=$(node -e "console.log(require('./manifest.json').version)")
+          echo "Current version in manifest: $CURRENT_VERSION"
+
+          # Check if tag already exists in the repo
+          if git rev-parse "v$CURRENT_VERSION" >/dev/null 2>&1; then
+            echo "Tag v$CURRENT_VERSION already exists. Bumping patch version..."
+            node scripts/bump-version.js patch
+            NEW_VERSION=$(node -e "console.log(require('./manifest.json').version)")
+            
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add manifest.json package.json
+            git commit -m "chore(release): bump version to v$NEW_VERSION [skip ci]"
+            git push origin main
+            CURRENT_VERSION=$NEW_VERSION
+          fi
+
+          echo "VERSION=$CURRENT_VERSION" >> "$GITHUB_OUTPUT"
+          
+          # Create zip artifact
+          npm run pack
+
+      - name: Create Git Tag & GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.versioning.outputs.VERSION }}
+        run: |
+          TAG_NAME="v$VERSION"
+          ZIP_FILE="dist/note-tab-v$VERSION.zip"
+
+          echo "Publishing release $TAG_NAME..."
+          gh release create "$TAG_NAME" "$ZIP_FILE" \
+            --title "Note Tab $TAG_NAME" \
+            --notes "Automated release for Note Tab Chrome Extension $TAG_NAME"

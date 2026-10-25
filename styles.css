@@ -1,0 +1,187 @@
+:root {
+    --bg-color: #ffffff;
+    --text-color: #333333;
+    --caret-color: #333333;
+    --toggle-bg: #f0f0f0;
+    --toggle-icon: #333333;
+    --placeholder-color: #aaaaaa;
+}
+
+[data-theme="dark"] {
+    --bg-color: #1e1e1e;
+    --text-color: #e0e0e0;
+    --caret-color: #e0e0e0;
+    --toggle-bg: #333333;
+    --toggle-icon: #e0e0e0;
+    --placeholder-color: #555555;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body,
+html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow: hidden;
+    /* Prevent body scrollbar */
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+    padding: 20px;
+}
+
+#toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-bottom: 10px;
+    padding: 5px;
+    border-radius: 8px;
+    /* Optional: smooth corners if we added background */
+}
+
+.control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--placeholder-color);
+}
+
+.icon-small {
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.icon-large {
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 100px;
+    height: 4px;
+    background: var(--toggle-bg);
+    border-radius: 2px;
+    outline: none;
+    opacity: 0.7;
+    transition: opacity .2s;
+}
+
+input[type="range"]:hover {
+    opacity: 1;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--text-color);
+    cursor: pointer;
+    border: 2px solid var(--bg-color);
+    /* Contrast border */
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--text-color);
+    cursor: pointer;
+    border: 2px solid var(--bg-color);
+    /* Contrast border */
+}
+
+button {
+    background: var(--toggle-bg);
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--toggle-icon);
+    transition: background 0.3s ease, color 0.3s ease, transform 0.1s;
+    opacity: 0.6;
+}
+
+button:hover {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.05);
+    /* Subtle hover effect */
+}
+
+[data-theme="dark"] button:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+#note-area {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+    padding: 20px;
+    font-size: 1.1rem;
+    /* Default, overridden by JS */
+    line-height: 1.6;
+    background-color: transparent;
+    color: inherit;
+    caret-color: var(--caret-color);
+    font-family: inherit;
+}
+
+#note-area::placeholder {
+    color: var(--placeholder-color);
+}
+
+/* Icon visibility */
+.sun-icon {
+    display: none;
+}
+
+.moon-icon {
+    display: block;
+}
+
+[data-theme="dark"] .sun-icon {
+    display: block;
+}
+
+[data-theme="dark"] .moon-icon {
+    display: none;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
